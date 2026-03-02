@@ -89,7 +89,10 @@
       const oldHtml = commentsList.innerHTML;
       let likesCounter = 0;
 
-      if (nameInputEl.value === '' || textInputEl.value === '') {
+
+
+
+      if (nameInputEl.value.trim() === '' || textInputEl.value.trim() === '') {
         alert('Нельзя добавить комментарий, не указав своего имени или текста комментария.')
         return;
       };
@@ -108,7 +111,7 @@
           <div class="comment-footer">
             <div class="likes">
               <span class="likes-counter">${likesCounter}</span>
-              <button class="like-button -active-like"></button>
+              <button class="like-button"></button>
             </div>
           </div>
         </li>`;
