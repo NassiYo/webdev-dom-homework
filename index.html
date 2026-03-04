@@ -9,6 +9,7 @@
   <body>
     <div class="container">
       <ul class="comments">
+        <!--
         <li class="comment">
           <div class="comment-header">
             <div>Глеб Фокин</div>
@@ -43,6 +44,7 @@
             </div>
           </div>
         </li>
+        -->
       </ul>
       <div class="add-form">
         <input
@@ -66,13 +68,32 @@
   </body>
 
   <script>
+    // Массив объектов, к которых хранятся данные комментариев
+    const comments = [
+      {
+        userName: "Глеб Фокин",
+        date: 1644668280000,
+        commentText: "Это будет первый комментарий на этой странице",
+        likesCounter: 3,
+        isLiked: false
+      },
+      {
+        userName: "Варвара Н.",
+        date: 1644780120000,
+        commentText: "Мне нравится как оформлена эта страница! ❤",
+        likesCounter: 75,
+        isLiked: true
+      }
+    ];
+
     const nameInputEl = document.getElementById('name-input');
     const textInputEl = document.getElementById('text-input');
     const formButton = document.querySelector('.add-form-button');
     const commentsList = document.querySelector('.comments');
-
-    formButton.addEventListener('click', (e) => {
-      const commentDate = new Date();
+    
+    // Функция принимет дату в мс, возвращает дату в виде строки в формате ДД:ММ:ГГ ЧЧ:ММ
+    function formatDate(ms) {
+      const commentDate = new Date(ms);
       const datePart = commentDate.toLocaleString("ru-RU", {
         day: "2-digit",
         month: "2-digit",
@@ -83,14 +104,46 @@
         minute: "2-digit",
         hour12: false
       });
-      formattedDate = `${datePart} ${timePart}`;
+      return `${datePart} ${timePart}`;
+    };
+
+    // Функция которая отвечает за рендер ленты комментарев
+    const renderComments = () => {
+      
+      const commentsHtml = comments
+        .map((comment, index) => {
+          return `
+            <li class="comment">
+              <div class="comment-header">
+                <div>${comment.userName}</div>
+                <div>${formatDate(comment.date)}</div>
+              </div>
+              <div class="comment-body">
+                <div class="comment-text">${comment.commentText}</div>
+              </div>
+              <div class="comment-footer">
+                <div class="likes">
+                  <span class="likes-counter">${comment.likesCounter}</span>
+                  <button class="like-button"></button>
+                </div>
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+      
+      commentsList.innerHTML = commentsHtml;
+
+    };
+
+    renderComments();
 
 
+    formButton.addEventListener('click', (e) => {
+      const commentDate = new Date();
+      const formattedDate = formatDate(commentDate);
       const oldHtml = commentsList.innerHTML;
       let likesCounter = 0;
-
-
-
 
       if (nameInputEl.value.trim() === '' || textInputEl.value.trim() === '') {
         alert('Нельзя добавить комментарий, не указав своего имени или текста комментария.')
