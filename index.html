@@ -48,11 +48,13 @@
         <input
           type="text"
           class="add-form-name"
+          id="name-input"
           placeholder="Введите ваше имя"
         />
         <textarea
           type="textarea"
           class="add-form-text"
+          id="text-input"
           placeholder="Введите ваш коментарий"
           rows="4"
         ></textarea>
@@ -64,8 +66,58 @@
   </body>
 
   <script>
-    "use strict";
-    // Код писать здесь
-    console.log("It works!");
+    const nameInputEl = document.getElementById('name-input');
+    const textInputEl = document.getElementById('text-input');
+    const formButton = document.querySelector('.add-form-button');
+    const commentsList = document.querySelector('.comments');
+
+    formButton.addEventListener('click', (e) => {
+      const commentDate = new Date();
+      const datePart = commentDate.toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "2-digit"
+      });
+      const timePart = commentDate.toLocaleString("ru-RU", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      formattedDate = `${datePart} ${timePart}`;
+
+
+      const oldHtml = commentsList.innerHTML;
+      let likesCounter = 0;
+
+
+
+
+      if (nameInputEl.value.trim() === '' || textInputEl.value.trim() === '') {
+        alert('Нельзя добавить комментарий, не указав своего имени или текста комментария.')
+        return;
+      };
+
+      commentsList.innerHTML = oldHtml + 
+      `<li class="comment">
+          <div class="comment-header">
+            <div>${nameInputEl.value}</div>
+            <div>${formattedDate}</div>
+          </div>
+          <div class="comment-body">
+            <div class="comment-text">
+              ${textInputEl.value}
+            </div>
+          </div>
+          <div class="comment-footer">
+            <div class="likes">
+              <span class="likes-counter">${likesCounter}</span>
+              <button class="like-button"></button>
+            </div>
+          </div>
+        </li>`;
+        nameInputEl.value = '';
+        textInputEl.value = '';
+    });
+
   </script>
 </html>
