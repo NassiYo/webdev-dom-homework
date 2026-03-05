@@ -137,8 +137,6 @@
       
       commentsList.innerHTML = commentsHtml;
     };
-
-    renderComments();
     
     //По клику на кнопку "добавить" в массив комментариев добавляется объект и заново рендерится лента
     formButton.addEventListener('click', (e) => {
@@ -160,37 +158,42 @@
       nextId++;
 
       renderComments();
+      attachLikesHandlers();
+
       nameInputEl.value = '';
       textInputEl.value = '';
     });
 
-    
-
-    // Обработчик событий на кнопку лайка
-    const likesButtons = document.querySelectorAll(".like-button");
-    for (const likesButton of likesButtons) {
-      likesButton.addEventListener("click", (e) => {
-        const commentId = likesButton.dataset.commentId;
-        const currentComment = comments.find((comment) => {
-          return comment.id === Number(commentId);
+    // Функция навешивает на кнопки лайков обработчики событий, пр клике ставит или убирает лайк, рендерит ленту и заново вешает счетчики событий.
+    const attachLikesHandlers = () => {
+      const likesButtons = document.querySelectorAll(".like-button");
+      for (const likesButton of likesButtons) {
+        likesButton.addEventListener("click", (e) => {
+          const commentId = likesButton.dataset.commentId;
+          const currentComment = comments.find((comment) => {
+            return comment.id === Number(commentId);
+          });
+          
+          // Логика:
+          // если комент лайкнут, при нажатии убираем у кнопки класс, уменшаем счетчик, меняем isLiked
+          // иначе добавляем класс, увеличиваем счетчик, меняем isLiked
+          if (currentComment.isLiked) {
+            likesButton.classList.remove("-active-like");
+            currentComment.likesCounter--;
+            currentComment.isLiked = false;
+          } else {
+            likesButton.classList.add("-active-like");
+            currentComment.likesCounter++;
+            currentComment.isLiked = true;
+          };
+          renderComments();
+          attachLikesHandlers();
         });
-        
-        // Логика:
-        // если комент лайкнут, при нажатии убираем у кнопки класс и уменшаем счетчик
-        // иначе добавляем класс и увеличиваем счетчик
-        
-        if (currentComment.isLiked) {
-          likesButton.classList.remove("-active-like");
-          currentComment.likesCounter--;
-          currentComment.isLiked = false;
-        } else {
-          likesButton.classList.add("-active-like");
-          currentComment.likesCounter++;
-          currentComment.isLiked = true;
-        };
-        renderComments();
-      });
+      };
     };
+
+    renderComments();
+    attachLikesHandlers();
 
   </script>
 </html>
