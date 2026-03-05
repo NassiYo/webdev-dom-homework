@@ -110,6 +110,8 @@
     const renderComments = () => {
       const commentsHtml = comments
         .map((comment, index) => {
+          const likeClass = comment.isLiked ? "-active-like" : "";
+
           return `
             <li class="comment">
               <div class="comment-header">
@@ -122,7 +124,7 @@
               <div class="comment-footer">
                 <div class="likes">
                   <span class="likes-counter">${comment.likesCounter}</span>
-                  <button class="like-button"></button>
+                  <button class="like-button ${likeClass}"></button>
                 </div>
               </div>
             </li>
