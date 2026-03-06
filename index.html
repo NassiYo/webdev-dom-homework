@@ -178,11 +178,9 @@
           // если комент лайкнут, при нажатии убираем у кнопки класс, уменшаем счетчик, меняем isLiked
           // иначе добавляем класс, увеличиваем счетчик, меняем isLiked
           if (currentComment.isLiked) {
-            likesButton.classList.remove("-active-like");
             currentComment.likesCounter--;
             currentComment.isLiked = false;
           } else {
-            likesButton.classList.add("-active-like");
             currentComment.likesCounter++;
             currentComment.isLiked = true;
           };
