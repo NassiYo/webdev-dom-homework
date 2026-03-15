@@ -8,7 +8,8 @@
 
   <body>
     <div class="container">
-      <ul class="comments">
+      <ul class="comments"> <!--контейнер куда добавляются комментарии-->
+        <!--
         <li class="comment">
           <div class="comment-header">
             <div>Глеб Фокин</div>
@@ -43,6 +44,7 @@
             </div>
           </div>
         </li>
+        -->
       </ul>
       <div class="add-form">
         <input
@@ -66,13 +68,34 @@
   </body>
 
   <script>
+    // Массив объектов, к которых хранятся данные комментариев
+    const comments = [
+      {
+        id: 0,
+        userName: "Глеб Фокин",
+        date: 1644668280000,
+        commentText: "Это будет первый комментарий на этой странице",
+        likesCounter: 3,
+        isLiked: false
+      },
+      {
+        id: 1,
+        userName: "Варвара Н.",
+        date: 1644780120000,
+        commentText: "Мне нравится как оформлена эта страница! ❤",
+        likesCounter: 75,
+        isLiked: true
+      }
+    ];
+    let nextId = 2;
     const nameInputEl = document.getElementById('name-input');
     const textInputEl = document.getElementById('text-input');
     const formButton = document.querySelector('.add-form-button');
     const commentsList = document.querySelector('.comments');
-
-    formButton.addEventListener('click', (e) => {
-      const commentDate = new Date();
+    
+    // Функция приведения даты к формату ДД:ММ:ГГ ЧЧ:ММ. Принимет дату в мс, возвращает в виде строки
+    function formatDate(ms) {
+      const commentDate = new Date(ms);
       const datePart = commentDate.toLocaleString("ru-RU", {
         day: "2-digit",
         month: "2-digit",
@@ -83,41 +106,92 @@
         minute: "2-digit",
         hour12: false
       });
-      formattedDate = `${datePart} ${timePart}`;
+      return `${datePart} ${timePart}`;
+    };
 
+    // Функция отвечает за рендер ленты комментарев
+    const renderComments = () => {
+      const commentsHtml = comments
+        .map((comment, index) => {
+          const likeClass = comment.isLiked ? "-active-like" : "";
 
-      const oldHtml = commentsList.innerHTML;
-      let likesCounter = 0;
-
-
-
+          return `
+            <li class="comment">
+              <div class="comment-header">
+                <div>${comment.userName}</div>
+                <div>${formatDate(comment.date)}</div>
+              </div>
+              <div class="comment-body">
+                <div class="comment-text">${comment.commentText}</div>
+              </div>
+              <div class="comment-footer">
+                <div class="likes">
+                  <span class="likes-counter">${comment.likesCounter}</span>
+                  <button class="like-button ${likeClass}" data-comment-id="${comment.id}"></button>
+                </div>
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+      
+      commentsList.innerHTML = commentsHtml;
+    };
+    
+    //По клику на кнопку "добавить" в массив комментариев добавляется объект и заново рендерится лента
+    formButton.addEventListener('click', (e) => {
+      const commentDate = new Date();
 
       if (nameInputEl.value.trim() === '' || textInputEl.value.trim() === '') {
         alert('Нельзя добавить комментарий, не указав своего имени или текста комментария.')
         return;
       };
 
-      commentsList.innerHTML = oldHtml + 
-      `<li class="comment">
-          <div class="comment-header">
-            <div>${nameInputEl.value}</div>
-            <div>${formattedDate}</div>
-          </div>
-          <div class="comment-body">
-            <div class="comment-text">
-              ${textInputEl.value}
-            </div>
-          </div>
-          <div class="comment-footer">
-            <div class="likes">
-              <span class="likes-counter">${likesCounter}</span>
-              <button class="like-button"></button>
-            </div>
-          </div>
-        </li>`;
-        nameInputEl.value = '';
-        textInputEl.value = '';
+      comments.push({
+        id: nextId,
+        userName: nameInputEl.value.trim(),
+        date: commentDate,
+        commentText: textInputEl.value.trim(),
+        likesCounter: 0,
+        isLiked: false
+      });
+      nextId++;
+
+      renderComments();
+      attachLikesHandlers();
+
+      nameInputEl.value = '';
+      textInputEl.value = '';
     });
+
+    // Функция навешивает на кнопки лайков обработчики событий, пр клике ставит или убирает лайк, рендерит ленту и заново вешает счетчики событий.
+    const attachLikesHandlers = () => {
+      const likesButtons = document.querySelectorAll(".like-button");
+      for (const likesButton of likesButtons) {
+        likesButton.addEventListener("click", (e) => {
+          const commentId = likesButton.dataset.commentId;
+          const currentComment = comments.find((comment) => {
+            return comment.id === Number(commentId);
+          });
+          
+          // Логика:
+          // если комент лайкнут, при нажатии убираем у кнопки класс, уменшаем счетчик, меняем isLiked
+          // иначе добавляем класс, увеличиваем счетчик, меняем isLiked
+          if (currentComment.isLiked) {
+            currentComment.likesCounter--;
+            currentComment.isLiked = false;
+          } else {
+            currentComment.likesCounter++;
+            currentComment.isLiked = true;
+          };
+          renderComments();
+          attachLikesHandlers();
+        });
+      };
+    };
+
+    renderComments();
+    attachLikesHandlers();
 
   </script>
 </html>
